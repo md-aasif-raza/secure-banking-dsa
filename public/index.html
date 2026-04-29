@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Banking System</title>
+<link rel="stylesheet" href="style.css">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Toast Notifications -->
+<div id="toast-container"></div>
+
+<!-- Login/Register Screen -->
+<div id="auth-wrapper" class="wrapper active">
+    <div class="auth-card 3d-box">
+        <div class="bank-logo">
+            <div class="logo-icon"><i class="ri-shield-keyhole-fill"></i></div>
+            <h2>SecureVault</h2>
+        </div>
+        <p class="subtitle">Enterprise-Grade Banking Portal</p>
+        
+        <div class="tab-container">
+            <button class="tab-btn active" id="tab-log" onclick="setTab('log')">Login</button>
+            <button class="tab-btn" id="tab-reg" onclick="setTab('reg')">Register</button>
+        </div>
+
+        <div class="form-group">
+            <i class="ri-user-3-fill"></i>
+            <input type="text" id="u" placeholder="Account Username" autocomplete="off">
+        </div>
+        
+        <div class="form-group" id="nm-group" style="display: none;">
+            <i class="ri-id-card-fill"></i>
+            <input type="text" id="nm" placeholder="Legal Full Name" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <i class="ri-lock-password-fill"></i>
+            <input type="password" id="p" placeholder="Secure Password">
+        </div>
+
+        <button class="btn-3d primary-btn" onclick="auth()" id="auth-btn">
+            <span class="btn-content">Access Vault <i class="ri-arrow-right-line"></i></span>
+        </button>
+    </div>
+</div>
+
+<!-- Dashboard Screen -->
+<div id="dash-wrapper" class="wrapper">
+    <aside class="sidebar 3d-box">
+        <div class="bank-logo">
+            <div class="logo-icon"><i class="ri-shield-keyhole-fill"></i></div>
+            <h2>SecureVault</h2>
+        </div>
+        
+        <div class="user-mini-profile">
+            <div class="avatar"><i class="ri-user-star-fill"></i></div>
+            <div class="info">
+                <div class="name" id="side-nm">Loading...</div>
+                <div class="status"><span class="dot"></span> Verified Account</div>
+            </div>
+        </div>
+
+        <nav class="side-nav">
+            <a href="#" class="active"><i class="ri-dashboard-3-fill"></i> Dashboard</a>
+            <a href="#" onclick="showSection('transfer-sec')"><i class="ri-exchange-funds-fill"></i> Transfers</a>
+            <a href="#" onclick="showSection('cards-sec')"><i class="ri-bank-card-fill"></i> Virtual Cards</a>
+            <a href="#" onclick="showSection('settings-sec')"><i class="ri-settings-4-fill"></i> Security</a>
+        </nav>
+        <button class="btn-3d logout-btn" onclick="logout()">
+            <span class="btn-content"><i class="ri-logout-circle-r-line"></i> Secure Logout</span>
+        </button>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-header 3d-box">
+            <div class="greeting">
+                <h1>Welcome back, <span id="user-nm"></span></h1>
+                <p>Your financial vault is secure and ready.</p>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn"><i class="ri-notification-3-fill"></i></button>
+                <button class="icon-btn" onclick="loadDash()"><i class="ri-refresh-line"></i></button>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            
+            <!-- Main Balance (Credit Card Look) -->
+            <div class="balance-card">
+                <div class="card-top">
+                    <i class="ri-copper-coin-fill"></i>
+                    <span>PREMIUM VAULT</span>
+                </div>
+                <div class="card-middle">
+                    <p>Total Available Balance</p>
+                    <h2 class="balance-amount">₹<span id="user-bal">0.00</span></h2>
+                </div>
+                <div class="card-bottom">
+                    <span>**** **** **** 9928</span>
+                    <i class="ri-visa-line"></i>
+                </div>
+            </div>
+
+            <!-- Stats Boxes -->
+            <div class="stats-container">
+                <div class="stat-box 3d-box pos">
+                    <div class="stat-icon"><i class="ri-arrow-right-down-line"></i></div>
+                    <div class="stat-info">
+                        <p>Total Income</p>
+                        <h3 id="stat-in">₹0.00</h3>
+                    </div>
+                </div>
+                <div class="stat-box 3d-box neg">
+                    <div class="stat-icon"><i class="ri-arrow-right-up-line"></i></div>
+                    <div class="stat-info">
+                        <p>Total Spent</p>
+                        <h3 id="stat-out">₹0.00</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions 3d-box">
+                <h3>Quick Actions</h3>
+                <div class="action-buttons">
+                    <button onclick="toggleModal('dep-modal')" class="btn-3d action-btn blue">
+                        <span class="btn-content"><i class="ri-download-2-fill"></i> Deposit</span>
+                    </button>
+                    <button onclick="toggleModal('wit-modal')" class="btn-3d action-btn red">
+                        <span class="btn-content"><i class="ri-upload-2-fill"></i> Withdraw</span>
+                    </button>
+                    <button onclick="toggleModal('tra-modal')" class="btn-3d action-btn purple">
+                        <span class="btn-content"><i class="ri-send-plane-fill"></i> Transfer</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- History -->
+            <div class="history-panel 3d-box">
+                <div class="panel-header">
+                    <h3>Recent Transactions</h3>
+                </div>
+                <div class="table-container">
+                    <table class="tx-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tx-list">
+                            <!-- Transactions -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="modal-overlay"></div>
+
+<div class="modal 3d-box" id="dep-modal">
+    <div class="modal-header">
+        <h3>Deposit Funds</h3>
+        <button class="close-btn" onclick="toggleModal('dep-modal')"><i class="ri-close-fill"></i></button>
+    </div>
+    <div class="form-group">
+        <i class="ri-money-rupee-circle-fill"></i>
+        <input type="number" id="dep-a" placeholder="Amount in ₹">
+    </div>
+    <button class="btn-3d primary-btn blue" onclick="deposit()">
+        <span class="btn-content">Confirm Deposit</span>
+    </button>
+</div>
+
+<div class="modal 3d-box" id="wit-modal">
+    <div class="modal-header">
+        <h3>Withdraw Funds</h3>
+        <button class="close-btn" onclick="toggleModal('wit-modal')"><i class="ri-close-fill"></i></button>
+    </div>
+    <div class="form-group">
+        <i class="ri-money-rupee-circle-fill"></i>
+        <input type="number" id="wit-a" placeholder="Amount in ₹">
+    </div>
+    <button class="btn-3d primary-btn red" onclick="withdraw()">
+        <span class="btn-content">Confirm Withdraw</span>
+    </button>
+</div>
+
+<div class="modal 3d-box" id="tra-modal">
+    <div class="modal-header">
+        <h3>Transfer Funds</h3>
+        <button class="close-btn" onclick="toggleModal('tra-modal')"><i class="ri-close-fill"></i></button>
+    </div>
+    <div class="form-group">
+        <i class="ri-user-received-fill"></i>
+        <input type="text" id="tra-to" placeholder="Recipient Username">
+    </div>
+    <div class="form-group">
+        <i class="ri-money-rupee-circle-fill"></i>
+        <input type="number" id="tra-a" placeholder="Amount in ₹">
+    </div>
+    <button class="btn-3d primary-btn purple" onclick="transfer()">
+        <span class="btn-content">Send Money</span>
+    </button>
+</div>
+
+<div class="modal 3d-box" id="upd-modal">
+    <div class="modal-header">
+        <h3>Security Settings</h3>
+        <button class="close-btn" onclick="toggleModal('upd-modal')"><i class="ri-close-fill"></i></button>
+    </div>
+    <div class="form-group">
+        <i class="ri-id-card-fill"></i>
+        <input type="text" id="upd-nm" placeholder="Update Full Name">
+    </div>
+    <div class="form-group">
+        <i class="ri-lock-password-fill"></i>
+        <input type="password" id="upd-p" placeholder="Update Password">
+    </div>
+    <button class="btn-3d primary-btn orange" onclick="updateProfile()">
+        <span class="btn-content">Save Changes</span>
+    </button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
